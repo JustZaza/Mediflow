@@ -1,0 +1,9 @@
+.idea/
+*.iml
+out/
+target/
+build/
+.gradle/
+*.log
+
+src/main/resources/application.properties
