@@ -23,6 +23,7 @@
     --amber: #B8630F;  --amber-tint: #F8E8D4;
     --violet: #6A55B8; --violet-tint: #ECE8F8;
     --danger: #B03A3A; --danger-tint: #F7E1E1;
+    --alert-bg: #B3261E; --alert-ink: #FFFFFF;
     --shadow: 0 1px 2px rgba(18, 33, 29, .05);
     --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-head: 'IBM Plex Serif', Georgia, serif;
@@ -37,6 +38,7 @@
       --amber: #E3A057;  --amber-tint: #3A2B18;
       --violet: #A796E8; --violet-tint: #2A2548;
       --danger: #E58585; --danger-tint: #3C2222;
+      --alert-bg: #A4231C; --alert-ink: #FFFFFF;
       --shadow: none;
     }
   }
@@ -48,6 +50,7 @@
     --amber: #E3A057;  --amber-tint: #3A2B18;
     --violet: #A796E8; --violet-tint: #2A2548;
     --danger: #E58585; --danger-tint: #3C2222;
+    --alert-bg: #A4231C; --alert-ink: #FFFFFF;
     --shadow: none;
   }
 
@@ -160,6 +163,35 @@
   .av-1 { background: var(--blue-tint); color: var(--blue); }
   .av-2 { background: var(--amber-tint); color: var(--amber); }
   .av-3 { background: var(--violet-tint); color: var(--violet); }
+
+
+  /* ---- emergency alerts ---- */
+  .emergency-btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+  .alert-zone { position: sticky; top: 66px; z-index: 19; }
+  .alert-zone:empty { display: none; }
+  .alert-banner {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 28px;
+    background: var(--alert-bg); color: var(--alert-ink); border-bottom: 1px solid rgba(0, 0, 0, .25);
+  }
+  .alert-banner .alert-ic { flex: none; display: inline-flex; }
+  .alert-banner .alert-ic svg { width: 26px; height: 26px; }
+  .alert-banner .alert-text { flex: 1; min-width: 220px; }
+  .alert-title { font-weight: 700; font-size: 16px; }
+  .alert-sub { font-size: 14px; opacity: .95; overflow-wrap: anywhere; }
+  .alert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .alert-btn {
+    border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer;
+    background: #fff; color: #8E1B16;
+  }
+  .alert-btn.ghost { background: transparent; color: inherit; border-color: currentColor; }
+  .alert-btn:disabled { opacity: .6; cursor: default; }
+  .alert-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .alert-banner.pulse { animation: alertPulse 1.3s ease-in-out infinite; }
+  .alert-banner.ack { background: var(--amber-tint); color: var(--amber); border-bottom: 1px solid var(--line); }
+  .alert-banner.ack .alert-btn { background: var(--amber); color: var(--panel); }
+  .alert-banner.ack .alert-btn.ghost { background: transparent; color: inherit; }
+  @keyframes alertPulse { 0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0); } 50% { box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .6); } }
+  @media (prefers-reduced-motion: reduce) { .alert-banner.pulse { animation: none; } }
 
   .main { padding: 28px 28px 48px; width: 100%; max-width: 1240px; }
   .main-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
@@ -293,6 +325,9 @@
     .top-spacer { display: none; }
     .search { max-width: none; }
     .main { padding: 20px 16px 40px; }
+    .alert-banner { padding: 12px 16px; }
+    .em-label { display: none; }
+    .emergency-btn { padding: 0 12px; }
   }
   @media (max-width: 560px) {
     .stat-row { grid-template-columns: 1fr; }
@@ -313,7 +348,7 @@
 
     <div class="role-grid" id="role-grid">
       <button type="button" class="role-btn" data-role="RECEPTIONIST" data-user="reception1" data-ic="patients"><span class="ico"></span>Reception</button>
-      <button type="button" class="role-btn" data-role="DOCTOR" data-user="dr.manamela" data-ic="stethoscope"><span class="ico"></span>Doctor</button>
+      <button type="button" class="role-btn" data-role="DOCTOR" data-user="doctor1" data-ic="stethoscope"><span class="ico"></span>Doctor</button>
       <button type="button" class="role-btn" data-role="PHARMACIST" data-user="pharm1" data-ic="pill"><span class="ico"></span>Pharmacist</button>
     </div>
 
@@ -350,6 +385,7 @@
         <input id="search-input" type="search" placeholder="Search this page…" aria-label="Search this page" autocomplete="off">
       </div>
       <div class="top-spacer"></div>
+      <button class="btn btn-danger emergency-btn" id="emergency-btn" type="button" hidden aria-label="Send an emergency alert to all doctors"><span id="emergency-ic"></span><span class="em-label">Emergency</span></button>
       <div class="date-chip" id="date-chip"></div>
       <div class="user-chip">
         <div class="user-meta">
@@ -359,6 +395,7 @@
         <span class="avatar lg av-0" id="user-avatar">?</span>
       </div>
     </header>
+    <div class="alert-zone" id="alert-zone" role="region" aria-label="Emergency alerts"></div>
     <main class="main" id="main"></main>
   </div>
 </div>
@@ -610,6 +647,7 @@ document.getElementById('side-mark').innerHTML = icon('logo');
 document.getElementById('logout-ic').innerHTML = icon('logout');
 document.getElementById('menu-ic').innerHTML = icon('menu');
 document.getElementById('search-ic').innerHTML = icon('search');
+document.getElementById('emergency-ic').innerHTML = icon('alert');
 document.querySelectorAll('.role-btn').forEach(b => { b.querySelector('.ico').innerHTML = icon(b.dataset.ic); });
 
 /* ---------- login / logout ---------- */
@@ -660,6 +698,7 @@ async function doLogin() {
       new Date().toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     buildNav();
     navigate('dashboard');
+    startAlerts();
   } catch (e) {
     showLoginError(e.message);
   } finally {
@@ -669,6 +708,7 @@ async function doLogin() {
 }
 
 function resetToLogin(message) {
+  stopAlerts();
   state.currentUser = null;
   currentTab = null;
   renderToken++; // drop any render still in flight
@@ -880,6 +920,146 @@ function openModal({ title, body, confirmLabel = 'Save', confirmKind = 'fill', o
   return modal;
 }
 function fail(msg) { throw new Error(msg); } // validation errors are shown in the dialog
+
+/* ================= EMERGENCY ALERTS =================
+   Receptionist presses Emergency -> POST /alerts. Doctors and receptionists poll GET /alerts/active every few
+   seconds. A doctor sees a flashing banner and hears a repeating tone until one of them clicks "I'm responding";
+   the receptionist then sees who is coming. Either side can resolve it. */
+const ALERT_POLL_MS = 4000;
+let alertTimer = null, beepTimer = null, alertToken = 0, alertMuted = false, audioCtx = null, alertSig = '';
+const BASE_TITLE = document.title;
+state.alerts = [];
+
+function normalizeAlert(a) {
+  return { id: a.alertId, message: a.message || 'Emergency', patientId: a.patientId ?? null, status: a.status,
+    by: a.createdByName || 'Reception', at: a.createdAt, ackBy: a.acknowledgedByName || '', ackUserId: a.acknowledgedByUserId ?? null };
+}
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    [880, 660].forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.value = f; g.gain.value = 0.06;
+      o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * 0.28; o.start(t); o.stop(t + 0.22);
+    });
+  } catch (e) { /* the sound is a bonus; the banner is the alert */ }
+}
+function syncBeep() {
+  const u = state.currentUser;
+  const need = !!u && u.role === 'DOCTOR' && !alertMuted && state.alerts.some(a => a.status === 'ACTIVE');
+  if (need && !beepTimer) { beep(); beepTimer = setInterval(beep, 3000); }
+  else if (!need && beepTimer) { clearInterval(beepTimer); beepTimer = null; }
+}
+function alertTime(at) {
+  const d = new Date(at);
+  return isNaN(d) ? '' : d.toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderAlerts() {
+  const zone = document.getElementById('alert-zone');
+  const u = state.currentUser;
+  const active = state.alerts.some(a => a.status === 'ACTIVE');
+  if (!active) alertMuted = false;
+  const sig = u ? state.alerts.map(a => `${a.id}:${a.status}:${a.ackBy}`).join('|') + `|${alertMuted}|${u.userId}` : '';
+  if (sig !== alertSig) { // only touch the DOM when something changed, so buttons keep focus between polls
+    alertSig = sig;
+    const isDoc = !!u && u.role === 'DOCTOR';
+    zone.innerHTML = !u ? '' : state.alerts.map(a => {
+      const patient = a.patientId ? ` Patient: ${esc(patientName(a.patientId))}.` : '';
+      const when = alertTime(a.at);
+      const canResolve = u.role === 'RECEPTIONIST' || a.ackUserId === u.userId;
+      let title, sub, buttons = '';
+      if (a.status === 'ACTIVE') {
+        title = isDoc ? 'EMERGENCY at reception' : 'Emergency alert sent to all doctors';
+        sub = isDoc ? `${esc(a.message)}.${patient} Raised by ${esc(a.by)}${when ? ' at ' + when : ''}.`
+                    : `Waiting for a doctor to respond. “${esc(a.message)}”.${patient}`;
+        buttons = isDoc
+          ? `<button class="alert-btn" data-ack="${a.id}" type="button">I'm responding</button>
+             <button class="alert-btn ghost" data-mute type="button" aria-pressed="${alertMuted}">${alertMuted ? 'Unmute sound' : 'Mute sound'}</button>`
+          : `<button class="alert-btn ghost" data-resolve="${a.id}" type="button">Cancel alert</button>`;
+      } else {
+        title = `${esc(a.ackBy || 'A doctor')} is responding`;
+        sub = `${esc(a.message)}.${patient}`;
+        if (canResolve) buttons = `<button class="alert-btn" data-resolve="${a.id}" type="button">Mark resolved</button>`;
+      }
+      return `<div class="alert-banner ${a.status === 'ACTIVE' ? (isDoc ? 'pulse' : '') : 'ack'}" role="alert">
+        <span class="alert-ic">${icon('alert')}</span>
+        <div class="alert-text"><div class="alert-title">${title}</div><div class="alert-sub">${sub}</div></div>
+        <div class="alert-actions">${buttons}</div></div>`;
+    }).join('');
+    zone.querySelectorAll('[data-ack]').forEach(btn => btn.addEventListener('click', () => act(btn, async () => {
+      await api(`/alerts/${btn.dataset.ack}/acknowledge`, { method: 'POST' });
+      toast('You are marked as responding.'); await pollAlerts();
+    })));
+    zone.querySelectorAll('[data-resolve]').forEach(btn => btn.addEventListener('click', () => act(btn, async () => {
+      await api(`/alerts/${btn.dataset.resolve}/resolve`, { method: 'POST' });
+      toast('Alert closed.'); await pollAlerts();
+    })));
+    zone.querySelectorAll('[data-mute]').forEach(btn => btn.addEventListener('click', () => { alertMuted = !alertMuted; alertSig = ''; renderAlerts(); syncBeep(); }));
+  }
+  document.title = (u && u.role === 'DOCTOR' && active) ? 'EMERGENCY – MediFlow' : BASE_TITLE;
+  syncBeep();
+}
+
+async function pollAlerts() {
+  const u = state.currentUser;
+  if (!u || (u.role !== 'DOCTOR' && u.role !== 'RECEPTIONIST')) return;
+  const token = alertToken;
+  try {
+    const list = await api('/alerts/active');
+    if (token !== alertToken || !state.currentUser) return; // signed out while the request was in flight
+    state.alerts = list.map(normalizeAlert);
+    renderAlerts();
+  } catch (e) { /* a missed poll is fine; the next one retries */ }
+}
+function startAlerts() {
+  stopAlerts();
+  const u = state.currentUser;
+  document.getElementById('emergency-btn').hidden = !(u && u.role === 'RECEPTIONIST');
+  if (u && (u.role === 'DOCTOR' || u.role === 'RECEPTIONIST')) {
+    pollAlerts();
+    alertTimer = setInterval(pollAlerts, ALERT_POLL_MS);
+  }
+}
+function stopAlerts() {
+  alertToken++;
+  clearInterval(alertTimer); alertTimer = null;
+  clearInterval(beepTimer); beepTimer = null;
+  state.alerts = []; alertMuted = false; alertSig = '';
+  document.getElementById('alert-zone').innerHTML = '';
+  document.getElementById('emergency-btn').hidden = true;
+  document.title = BASE_TITLE;
+}
+
+function openEmergency() {
+  const patients = state.patients.length ? state.patients : [];
+  openModal({
+    title: 'Send an emergency alert?',
+    confirmLabel: 'Alert all doctors', confirmKind: 'danger',
+    body: `<p style="margin:0 0 14px">Every doctor will see a flashing alert and hear a tone until one of them responds.</p>
+      <div class="form-grid">
+        <div class="fld wide"><label for="em-msg">What is happening?</label>
+          <input id="em-msg" maxlength="200" value="Medical emergency at reception" autocomplete="off"></div>
+        <div class="fld wide"><label for="em-patient">Patient (optional)</label>
+          <select id="em-patient"><option value="">Not registered / not sure</option>${patients.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.code)})</option>`).join('')}</select></div>
+      </div>`,
+    onConfirm: async (m) => {
+      const message = m.querySelector('#em-msg').value.trim();
+      if (!message) fail('Say briefly what is happening.');
+      const pid = m.querySelector('#em-patient').value;
+      await api('/alerts', { method: 'POST', body: { message, patientId: pid ? Number(pid) : null } });
+      toast('Emergency alert sent to all doctors.');
+      pollAlerts();
+    },
+  });
+}
+document.getElementById('emergency-btn').addEventListener('click', async () => {
+  // the patient list is only loaded on some screens; make sure the optional patient picker has it
+  if (!state.patients.length) { try { state.patients = (await api('/patients')).map(NORMALIZE.patients); } catch (e) { /* picker just stays short */ } }
+  openEmergency();
+});
 
 /* ================= DASHBOARDS ================= */
 function renderDashboard(main, failed) {
